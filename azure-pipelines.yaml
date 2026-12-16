@@ -78,3 +78,33 @@ stages:
                 ghcr.io/gitleaks/gitleaks:latest \
                 git /path --redact --verbose
             displayName: Run Gitleaks Secret Scan
+
+      - job: Trivy
+        displayName: Docker Image Vulnerability Scan
+        steps:
+          - checkout: self
+
+          - script: |
+              docker build -t cloudops-backend:ci ./backend
+              docker build -t cloudops-frontend:ci ./frontend
+            displayName: Build Docker Images
+
+          - script: |
+              docker run --rm \
+                -v /var/run/docker.sock:/var/run/docker.sock \
+                -v "$(Build.SourcesDirectory):/workspace" \
+                aquasec/trivy:latest image \
+                --severity HIGH,CRITICAL \
+                --exit-code 1 \
+                --no-progress \
+                cloudops-backend:ci
+
+              docker run --rm \
+                -v /var/run/docker.sock:/var/run/docker.sock \
+                -v "$(Build.SourcesDirectory):/workspace" \
+                aquasec/trivy:latest image \
+                --severity HIGH,CRITICAL \
+                --exit-code 1 \
+                --no-progress \
+                cloudops-frontend:ci
+            displayName: Run Trivy Vulnerability Scan
