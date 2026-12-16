@@ -4,10 +4,8 @@ trigger:
     include:
       - develop
 
-pr:
-  branches:
-    include:
-      - develop
+# Azure Repos Git PR validation will be configured
+# through the develop branch's Build Validation policy.
 
 pool:
   vmImage: ubuntu-latest
@@ -33,17 +31,39 @@ stages:
             displayName: Install and Validate Backend
 
       - job: Frontend
-        displayName: Frontend Build
+        displayName: Frontend Build and SonarQube Analysis
         steps:
           - checkout: self
+            fetchDepth: '0'
 
           - task: NodeTool@0
             inputs:
               versionSpec: '24.x'
             displayName: Install Node.js
 
+          - task: SonarCloudPrepare@4
+            displayName: Prepare SonarQube Cloud Analysis
+            inputs:
+              SonarCloud: 'SonarQubeCloud'
+              organization: 'rajputharsh292004'
+              scannerMode: 'cli'
+              configMode: 'manual'
+              cliProjectKey: 'rajputharsh292004_CloudOps-Platform'
+              cliProjectName: 'CloudOps-Platform'
+              cliSources: '.'
+              extraProperties: |
+                sonar.exclusions=**/node_modules/**,**/dist/**,**/coverage/**
+
           - script: |
               cd frontend
               npm ci
               npm run build
             displayName: Install and Build Frontend
+
+          - task: SonarCloudAnalyze@4
+            displayName: Run SonarQube Cloud Analysis
+
+          - task: SonarCloudPublish@4
+            displayName: Publish Quality Gate Result
+            inputs:
+              pollingTimeoutSec: '300'
