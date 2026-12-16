@@ -1,0 +1,16 @@
+{
+  "name": "cloudops-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Node.js API for CloudOps Platform",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  }
+}
