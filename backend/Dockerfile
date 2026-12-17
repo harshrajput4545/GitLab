@@ -1,24 +1,24 @@
 
-FROM node:22.24.0-alpine3.25
+# Stage 1: Install application dependencies
+FROM node:22-bookworm-slim AS build
 
 WORKDIR /app
 
-# Copy dependency files
 COPY package*.json ./
 
-# Install production dependencies
 RUN npm ci --omit=dev
 
-# Copy application source
 COPY . .
 
-# Production environment
+# Stage 2: Minimal production runtime (no npm CLI)
+FROM gcr.io/distroless/nodejs22-debian13:nonroot
+
+WORKDIR /app
+
+COPY --from=build --chown=65532:65532 /app /app
+
 ENV NODE_ENV=production
 
-# Backend port
 EXPOSE 5000
 
-# Run as non-root user
-USER node
-
-CMD ["node", "server.js"]
+CMD ["server.js"]
